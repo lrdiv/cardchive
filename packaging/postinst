@@ -1,0 +1,34 @@
+#!/bin/sh
+set -e
+APP_DIR=/usr/share/APPLaunch/apps/cardchive
+
+# Byte-compile for the interpreter that is actually installed. The app dir is
+# root-owned, so without this Python would recompile on every launch (slow on
+# a CM0) because it can't write __pycache__ there as a normal user.
+if command -v python3 >/dev/null 2>&1; then
+    python3 -m compileall -q "$APP_DIR" >/dev/null 2>&1 || true
+fi
+
+# The app draws via SDL (display), reads the keypad (input) and plays audio.
+# Add the desktop user (uid 1000, normally "pi") to those groups. Group
+# changes only reach new sessions, so APPLaunch needs a restart afterwards.
+USER_NAME=$(getent passwd 1000 2>/dev/null | cut -d: -f1)
+[ -n "$USER_NAME" ] || USER_NAME=pi
+if id -u "$USER_NAME" >/dev/null 2>&1; then
+    need_restart=0
+    for grp in video input audio render; do
+        getent group "$grp" >/dev/null || continue
+        id -nG "$USER_NAME" | tr ' ' '\n' | grep -qx "$grp" && continue
+        if command -v gpasswd >/dev/null 2>&1; then
+            gpasswd -a "$USER_NAME" "$grp" >/dev/null || true
+        else
+            usermod -aG "$grp" "$USER_NAME" || true
+        fi
+        need_restart=1
+    done
+    if [ "$need_restart" = 1 ]; then
+        echo "cardchive: added $USER_NAME to video/input/audio/render groups."
+        echo "cardchive: to apply them, run: sudo reboot"
+    fi
+fi
+exit 0

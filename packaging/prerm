@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+# Remove the byte-code postinst created; dpkg doesn't track it, so it would
+# otherwise be left behind after removal.
+find /usr/share/APPLaunch/apps/cardchive -name __pycache__ -type d -prune \
+    -exec rm -rf {} + 2>/dev/null || true
+exit 0

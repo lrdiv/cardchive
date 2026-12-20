@@ -1,0 +1,26 @@
+[project]
+name = "cardchive"
+version = "0.1.0"
+description = "archive.org live-music browser/player for the M5Stack CardputerZero"
+requires-python = ">=3.9"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Cardchive contributors" }]
+dependencies = ["pygame>=2.5", "requests>=2.31"]
+
+[project.urls]
+Homepage = "https://github.com/lrdiv/cardchive"
+Issues = "https://github.com/lrdiv/cardchive/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["cardchive", "cardchive.ui"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
