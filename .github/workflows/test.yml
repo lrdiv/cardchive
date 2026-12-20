@@ -1,0 +1,14 @@
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      # pygame 2.6.1 ships wheels only through Python 3.13; newer interpreters
+      # fall back to an sdist build that needs SDL dev headers.
+      - run: uv run --python 3.12 --extra dev pytest -q
